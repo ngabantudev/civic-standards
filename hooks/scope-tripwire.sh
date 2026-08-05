@@ -45,7 +45,12 @@ PATTERN+='|(home_address|residential_address)'
 PATTERN+='|(license_plate|plate_number)'
 PATTERN+='|(booking_number|case_number|docket_number)'
 
-hits=$(printf '%s' "$body" | grep -oEi "$PATTERN" | sort -u | tr '\n' ' ')
+# Word-bounded: several short tokens in PATTERN above are also
+# substrings of extremely common, unrelated identifiers in ordinary
+# source code (a JSX/React prop, a well-known cloud vendor's name), so an
+# unbounded match false-positives on nearly every real file. \b restricts
+# each hit to a whole word/identifier.
+hits=$(printf '%s' "$body" | grep -oEi "\b($PATTERN)\b" | sort -u | tr '\n' ' ')
 
 if [ -n "$hits" ]; then
   cat >&2 <<EOF
