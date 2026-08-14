@@ -6,7 +6,7 @@
 // pairing logic, so someone who has used one of them finds the same options in
 // the same place on the other.
 
-import { DEFAULT_SITE_THEME, getStoredTheme, type SiteTheme } from "./siteTheme";
+import { getStoredTheme, type SiteTheme } from "./siteTheme";
 import { readStored, removeStored, writeStored } from "./storage";
 
 export interface MapStyleOption {
@@ -138,8 +138,15 @@ export function clearStoredMapStyleId(): void {
 
 /** The basemap the map should actually show right now. */
 export function getInitialMapStyle(): MapStyleOption {
-  const explicit = getStoredMapStyleId();
-  const id = explicit ?? THEME_BASEMAP[getStoredTheme()] ?? THEME_BASEMAP[DEFAULT_SITE_THEME];
+  // One `??`, not two. `getStoredTheme()` is validated to return "light" or
+  // "dark" and THEME_BASEMAP has both keys, so a second fallback to
+  // THEME_BASEMAP[DEFAULT_SITE_THEME] can never run — and a branch that reads
+  // as reachable is worse than no branch, because the next person preserves it
+  // through a refactor that would otherwise have simplified.
+  //
+  // The remaining `??` IS reachable: THEME_BASEMAP is hand-edited, so it can
+  // name an id that no longer exists in MAP_STYLE_OPTIONS.
+  const id = getStoredMapStyleId() ?? THEME_BASEMAP[getStoredTheme()];
   return MAP_STYLE_OPTIONS.find((o) => o.id === id) ?? MAP_STYLE_OPTIONS[0];
 }
 

@@ -88,22 +88,31 @@ const sideClass =
   import { onReady } from "~/lib/domReady";
   import { onSheetChange } from "~/lib/mobileSheet";
 
+  /*
+    Module scope, not `window`. Astro hoists and de-duplicates this script, so
+    one module instance serves every SheetPanel on the page — which is exactly
+    the scope this handle needs. Parking it on `window` under an ad-hoc key
+    worked, but the failure mode when a fourth component copies the pattern and
+    reuses a key is silent: one component's cleanup runs on another's re-init,
+    and nothing errors.
+  */
+  let unsubscribe: (() => void) | null = null;
+
   function initSheetPanels(): void {
+    // Idempotent per onReady's contract: drop the previous subscription before
+    // re-querying, because `astro:page-load` replaces the DOM and the old
+    // closure holds panels that are no longer in it.
+    unsubscribe?.();
+    unsubscribe = null;
+
     const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-sheet-panel]"));
     if (panels.length === 0) return;
 
-    // Idempotent per onReady's contract: re-query and re-subscribe, dropping any
-    // previous subscription first.
-    const previous = (window as unknown as { __sheetPanelCleanup?: () => void }).__sheetPanelCleanup;
-    previous?.();
-
-    const unsubscribe = onSheetChange((open) => {
+    unsubscribe = onSheetChange((open) => {
       for (const panel of panels) {
         panel.classList.toggle("is-closed", panel.dataset.sheetPanel !== open);
       }
     });
-
-    (window as unknown as { __sheetPanelCleanup?: () => void }).__sheetPanelCleanup = unsubscribe;
   }
 
   onReady(initSheetPanels);
