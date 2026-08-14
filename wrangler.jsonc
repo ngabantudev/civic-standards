@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json.schemastore.org/wrangler.json",
+
+  // Cloudflare Pages project for the UI reference shell.
+  //
+  // WHAT THIS DEPLOYS, AND WHAT IT DOES NOT. This repo is a Claude Code plugin —
+  // skills, hooks, and templates. None of that is a website and none of it is
+  // deployed. The one deployable thing here is `skills/interface/templates/`,
+  // which is a runnable Astro app: the reference shell that the `interface`
+  // skill's rules are written against.
+  //
+  // It exists as a deployment so a change to the design foundation can be
+  // reviewed by looking at it. The shell's whole subject is responsive layout —
+  // a band, docked rails, a single mobile sheet, a map control stack — and none
+  // of that is reviewable in a diff. Pages builds a preview URL for every pull
+  // request, which is also the only practical way to check the phone layout on
+  // an actual phone.
+  //
+  // `pages_build_output_dir` is what marks this a Pages project rather than a
+  // Worker. There is deliberately no `main` entrypoint: the shell is static
+  // output with no server-side code, and it must stay that way — see
+  // skills/interface/templates/TILES.md on why a Worker in front of static
+  // assets is a quota problem rather than a caching fix.
+  "name": "civic-standards-shell",
+  "pages_build_output_dir": "./skills/interface/templates/dist",
+  "compatibility_date": "2026-08-14",
+
+  // NO BINDINGS, and this is the posture rather than an omission: no KV, no R2,
+  // no D1, no queues, no secrets. The shell renders sample data and collects
+  // nothing. If a binding ever appears here, something has gone wrong — a
+  // reference shell with a data store is no longer a reference shell.
+  //
+  // The basemap is the one external call, and it is the vendor default
+  // (OpenFreeMap) rather than a self-hosted archive, because this deployment
+  // exists to demonstrate layout and has no bucket of its own. A real civic repo
+  // should migrate — TILES.md is the runbook.
+
+  // DASHBOARD SETTINGS, which cannot be expressed in this file. Set these once
+  // when creating the project, or accept them from framework detection:
+  //
+  //   Root directory:   skills/interface/templates
+  //   Build command:    npm run build
+  //   Build output dir: dist
+  //   Node version:     22   (see "engines" in that package.json)
+  //
+  // Root directory is the load-bearing one: pointed at the repo root instead,
+  // the build finds no package.json and fails with an error that reads like a
+  // missing dependency rather than a misconfigured path.
+  "vars": {}
+}
