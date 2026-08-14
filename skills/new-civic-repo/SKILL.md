@@ -32,6 +32,8 @@ Templates live in `${CLAUDE_SKILL_DIR}/templates/`. For each, create it only if 
 
 Substitute the repo name and current year.
 
+Also copy `DURABILITY.md` from the **plugin root** (not `templates/`), unedited. It goes in every repo the user maintains, civic and business alike. Never fork or reword it per-project — improve it once, upstream, and every repo picks the change up on next pull. If the repo consciously breaks a rule in it, that exception is recorded in this repo's `AGENTS.md`, and `AGENTS.md` imports the file with `@DURABILITY.md`.
+
 ## 3. Policy block in CLAUDE.md
 
 Every civic repo's `CLAUDE.md` opens with the shared policy block from `${CLAUDE_SKILL_DIR}/templates/CLAUDE-policy-block.md`, then continues with repo-specific architecture below it.
@@ -51,10 +53,34 @@ ln -sf AGENTS.md CLAUDE.md
 
 If `AGENTS.md` already exists as a real file with different content, report the difference rather than clobbering it.
 
-## 5. README check
+## 5. UI foundation
+
+Only if the repo has (or is getting) a web UI. Skip for a data-only repo.
+
+Load the `interface` skill. `${CLAUDE_SKILL_DIR}/../interface/templates/` is a working Astro app — copy the **whole directory** into the repo (excluding `node_modules/`, `dist/`, `.astro/`), then:
+
+```
+npm install && npm run dev     # confirm the reference shell renders before changing anything
+```
+
+Rename it in `package.json`, then delete what the repo does not need. `src/pages/index.astro` is filler content on a real layout: keep the layout, replace the data.
+
+Then, before anything renders:
+
+- Work through `templates/PALETTE.md` with the user. The template ships
+  Minnesota's palette — the state portal's chrome and the 2024 flag — and every
+  value is commented with its source. **Do not carry those values into a repo
+  that has no provenance for them.** If the repo is a Minnesota civic site,
+  they apply as-is and the comments already say why; otherwise substitute two
+  sourced palettes and record them.
+- Do not retype the templates from memory. Copy them. The comments are the
+  point — they carry the contrast math, the bugs each structure prevents, and
+  the cross-file agreements neither file can enforce.
+
+## 6. README check
 
 Confirm the README states: what the repo maps, where the data comes from, the one command that rebuilds data from upstream, and the license. Report what is missing. Do not invent project description text — ask.
 
-## 6. Report
+## 7. Report
 
 List what was created, what already existed, what differed, and anything the user must decide.
