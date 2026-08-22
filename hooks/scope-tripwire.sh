@@ -35,6 +35,34 @@ if [ "$allow_officials" = "true" ]; then
   [ -z "$body" ] && exit 0
 fi
 
+# Quoted primary-source document titles opt in per repo. A civic audit has to
+# cite a government document by the title it actually bears, and in criminal-
+# justice subject matter those titles routinely carry vocabulary this tripwire
+# blocks — Minnesota DOC published its prison population series as the "Adult
+# Inmate Profile" until 2017, and a reader who can't search that exact string
+# can't locate the source. Modernising a document's title in a citation is its
+# own integrity failure.
+#
+# Deliberately narrow, on three axes:
+#   1. Per repo   — requires civic.allowSourceTitles.
+#   2. Per line   — only a line carrying the literal marker below, an HTML
+#                   comment: invisible in rendered output, visible in the source
+#                   and in the diff. Every use announces itself.
+#   3. Per term   — neutralises ONLY the three vocabulary words that can appear
+#                   in a real title. Structured identifiers (first_name, ssn,
+#                   dob, home_address, case_number...) keep blocking on every
+#                   line, marked or not. A marked line that also carries a real
+#                   identifier still fails, which is the point.
+#
+# This does not widen what may be published about a person. It lets the repo
+# name a document.
+allow_titles=$(git -C "$cwd" config --get civic.allowSourceTitles 2>/dev/null || true)
+if [ "$allow_titles" = "true" ]; then
+  body=$(printf '%s' "$body" | perl -pe '
+    if (/<!-- source-title -->/) { s/\b(inmate|detainee|arrestee)\b/[quoted-source-title]/gi }
+  ')
+fi
+
 PATTERN='(first_name|last_name|full_name|middle_name|maiden_name)'
 PATTERN+='|(date_of_birth|dob|birth_date)'
 PATTERN+='|(a_number|alien_number|alien_registration)'
